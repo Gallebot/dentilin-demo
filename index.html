@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dentilin · Demo</title>
+<meta name="description" content="De una radiografía panorámica a dientes numerados y un modelo 3D estimado.">
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #13263a; background: #fff;
+    --teal: #0b6f6b; --panel: #eef4f7; --line: #c9d6de; --night: #0b1724; --muted: #4a5d6e; --mark: #ffce3c; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1320px; padding: 24px clamp(16px, 3vw, 40px) 40px; }
+  h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; } h2 { margin: 0 0 8px; font-size: 1rem; }
+  p { margin: 8px 0; max-width: 75ch; } a { color: var(--teal); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .notice { padding: 10px 14px; background: #fff6da; border-radius: 6px; max-width: none; }
+  #examples { display: flex; gap: 10px; margin: 20px 0; padding: 4px; overflow-x: auto; }
+  #examples button { flex: none; width: 148px; padding: 4px; border: 2px solid var(--line); border-radius: 8px; background: #fff; font-size: .875rem; }
+  #examples button[aria-pressed="true"] { border-color: var(--teal); background: var(--panel); font-weight: 600; }
+  #examples img { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 4px; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .views > section { min-width: 0; }
+  .stage { position: relative; aspect-ratio: 5 / 3; overflow: hidden; border-radius: 8px; background: var(--night); }
+  .stage svg, .stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .stage canvas { cursor: grab; touch-action: none; }
+  #loading { position: absolute; inset: 0; display: grid; place-content: center; padding: 20px; color: #dce6ef; text-align: center; }
+  #loading:empty { display: none; }
+  polygon { fill-opacity: .3; stroke-width: 3; cursor: pointer; }
+  polygon:hover { fill-opacity: .55; }
+  polygon.selected { fill: var(--mark); stroke: var(--mark); fill-opacity: .55; stroke-width: 6; }
+  .plain polygon { display: none; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 44px; font-size: .9375rem; }
+  .tools button { padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  #detail { min-height: 1.5em; font-weight: 600; }
+  #chart { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  #chart div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #chart button { min-width: 0; min-height: 40px; padding: 0; border: 1px solid var(--line); border-bottom: 4px solid var(--quadrant); border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums; }
+  #chart button:disabled { border: 1px dashed var(--line); color: #647687; background: none; cursor: default; }
+  #chart button[aria-pressed="true"] { background: var(--mark); font-weight: 700; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+  footer p { max-width: 100ch; }
+  @media (max-width: 760px) { .views, #chart { grid-template-columns: 1fr; } }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<header>
+  <h1>🦷 Dentilin</h1>
+  <p>De una radiografía panorámica a dientes localizados, numerados y modelados en 3D. Elige una radiografía y toca un
+    diente para verlo en ambas vistas.</p>
+  <p class="notice"><strong>Experimental: no sirve para diagnosticar ni medir.</strong> La profundidad y la arcada del 3D
+    son aproximadas, y los huesos proceden de un CBCT de referencia, no del paciente. Los resultados se generaron
+    previamente con Dentilin; esta página no analiza imágenes nuevas.</p>
+</header>
+<main>
+  <nav id="examples" aria-label="Radiografías de ejemplo"></nav>
+  <div class="views">
+    <section aria-labelledby="t2d">
+      <h2 id="t2d">Radiografía y detección</h2>
+      <div class="stage" id="xray"></div>
+      <div class="tools"><label><input type="checkbox" id="contours" checked> Mostrar contornos</label></div>
+    </section>
+    <section aria-labelledby="t3d">
+      <h2 id="t3d">Modelo 3D estimado</h2>
+      <div class="stage" id="preview"><div id="loading" role="status">Cargando…</div></div>
+      <div class="tools">
+        <label><input type="checkbox" id="bones" checked> Huesos de referencia</label>
+        <button id="reset">Restablecer vista</button>
+        <a id="download" download>Descargar GLB</a>
+      </div>
+    </section>
+  </div>
+  <section aria-labelledby="tchart">
+    <h2 id="tchart">Dientes detectados: <span id="count"></span></h2>
+    <p id="detail" role="status"></p>
+    <div id="chart"></div>
+  </section>
+</main>
+<footer>
+  <p>Radiografías: <a href="https://doi.org/10.17632/jrz4nj82zv.1">Dental Panoramic Radiography Dataset</a>, Chowdhury,
+    Awsaf, Rahman y Rahaman, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, reducidas y
+    recomprimidas. Modelos 3D: derivados de <a href="https://toothfairy2.grand-challenge.org/dataset/">ToothFairy2</a>,
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>, solo uso no comercial.</p>
+  <p><a href="https://github.com/Gallebot/dentilin-demo">Código y método en GitHub</a></p>
+</footer>
+<script type="module" src="./viewer.js"></script>
+</html>
