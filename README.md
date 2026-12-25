@@ -36,11 +36,21 @@ no analiza imágenes nuevas, no recibe archivos y no necesita servidor ni GPU.
 
 ## Ejecución local
 
+Necesitas [Git](https://git-scm.com/downloads), [Python 3](https://www.python.org/downloads/) y conexión a internet
+(three.js se carga de jsDelivr). No hay que instalar dependencias ni hace falta GPU.
+
 ```bash
+git clone https://github.com/Gallebot/dentilin-demo.git
+cd dentilin-demo
 python -m http.server 8000
 ```
 
-Abre <http://localhost:8000>. three.js se carga de jsDelivr, así que hace falta conexión.
+Abre <http://localhost:8000> y elige una de las cinco radiografías incluidas. Para terminar, pulsa `Ctrl+C`.
+
+- **Sin Git:** en [GitHub](https://github.com/Gallebot/dentilin-demo), **Code → Download ZIP**; descomprímelo y ejecuta
+  el último comando dentro de la carpeta.
+- **En macOS o Linux**, si `python` no existe, usa `python3`.
+- Abrir `index.html` con doble clic no funciona: el navegador bloquea la carga de los ejemplos.
 
 | Ruta | Contenido |
 |---|---|
