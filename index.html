@@ -50,8 +50,7 @@
   <p>De una radiografía panorámica a dientes localizados, numerados y modelados en 3D. Elige una radiografía y toca un
     diente para verlo en ambas vistas.</p>
   <p class="notice"><strong>Experimental: no sirve para diagnosticar ni medir.</strong> La profundidad y la arcada del 3D
-    son aproximadas, y los huesos proceden de un CBCT de referencia, no del paciente. Los resultados se generaron
-    previamente con Dentilin; esta página no analiza imágenes nuevas.</p>
+    son aproximadas. Los resultados se generaron previamente con Dentilin; esta página no analiza imágenes nuevas.</p>
 </header>
 <main>
   <nav id="examples" aria-label="Radiografías de ejemplo"></nav>
@@ -62,10 +61,9 @@
       <div class="tools"><label><input type="checkbox" id="contours" checked> Mostrar contornos</label></div>
     </section>
     <section aria-labelledby="t3d">
-      <h2 id="t3d">Modelo 3D estimado</h2>
+      <h2 id="t3d">Modelo 3D estimado de los dientes</h2>
       <div class="stage" id="preview"><div id="loading" role="status">Cargando…</div></div>
       <div class="tools">
-        <label><input type="checkbox" id="bones" checked> Huesos de referencia</label>
         <button id="reset">Restablecer vista</button>
         <a id="download" download>Descargar GLB</a>
       </div>

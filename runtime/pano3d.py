@@ -10,41 +10,6 @@ from torch import nn
 from .cbct import FDI_LABELS, surface_mesh
 
 
-REFERENCE_STRUCTURES = {1: .35, 2: .35, 3: 1.0, 4: 1.0, 5: .3, 6: .3, 7: .3}
-
-
-def load_reference(path: Path) -> dict:
-    """Reference CBCT anatomy (tools/build_anatomy_reference.py): LPS mm meshes plus FDI tooth centroids."""
-    with np.load(path, allow_pickle=False) as data:
-        return {'case': str(data['case']),
-                'centroids': {int(f): c for f, c in zip(data['fdi'], data['centroids'])},
-                'structures': {int(label): (data[f'v{label}'], data[f'f{label}'])
-                               for label in REFERENCE_STRUCTURES if f'v{label}' in data}}
-
-
-def reference_anatomy(meshes: dict, reference: dict) -> dict:
-    """Place the reference CBCT bones around the estimated teeth with a similarity fit on shared FDI centroids."""
-    from .cbct import STRUCTURE_NAMES, label_color
-    shared = sorted(set(meshes) & set(reference['centroids']))
-    if len(shared) < 4:
-        return {}
-    source = np.array([reference['centroids'][fdi] for fdi in shared], dtype=float)
-    target = np.array([meshes[fdi][0].mean(axis=0) for fdi in shared], dtype=float)
-    source_centre, target_centre = source.mean(axis=0), target.mean(axis=0)
-    a, b = source - source_centre, target - target_centre
-    if np.linalg.matrix_rank(a, tol=1e-6 * max(np.abs(a).max(), 1e-12)) < 2:
-        return {}
-    # Umeyama: proper rotation (both spaces are LPS), uniform scale, translation.
-    u, sigma, vt = np.linalg.svd(b.T @ a)
-    d = np.diag([1, 1, np.sign(np.linalg.det(u @ vt)) or 1])
-    rotation = u @ d @ vt
-    scale = float(np.trace(np.diag(sigma) @ d) / (a ** 2).sum())
-    return {f'{STRUCTURE_NAMES[label]} (referencia CBCT)':
-            ((vertices - source_centre) @ rotation.T * scale + target_centre, faces,
-             label_color(label), REFERENCE_STRUCTURES[label])
-            for label, (vertices, faces) in reference['structures'].items() if len(faces)}
-
-
 class ToothReconstructor(nn.Module):
     def __init__(self):
         super().__init__()

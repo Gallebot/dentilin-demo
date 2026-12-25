@@ -4,11 +4,6 @@ from skimage.measure import marching_cubes
 
 
 FDI_LABELS = {q * 10 + t for q in range(1, 5) for t in range(1, 9)}
-STRUCTURE_NAMES = {
-    1: 'Mandíbula', 2: 'Maxilar superior',
-    3: 'Canal mandibular izquierdo', 4: 'Canal mandibular derecho',
-    5: 'Seno maxilar izquierdo', 6: 'Seno maxilar derecho', 7: 'Faringe',
-}
 
 
 def label_color(label: int) -> tuple[int, int, int]:

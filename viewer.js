@@ -46,11 +46,10 @@ function resetView() {
 function paint3D() {
     if (!model) return;
     for (const mesh of model.children) {
-        const {tooth, color, opacity} = mesh.userData;
-        const marked = tooth !== null && tooth === selected;
-        mesh.visible = tooth !== null || $('bones').checked;
+        const {tooth, color} = mesh.userData;
+        const marked = tooth === selected;
         mesh.material.color.copy(marked ? new THREE.Color(MARK) : color);
-        mesh.material.opacity = selected === null || marked ? opacity : opacity * .25;
+        mesh.material.opacity = selected === null || marked ? 1 : .25;
         mesh.material.transparent = mesh.material.opacity < 1;
         mesh.material.depthWrite = !mesh.material.transparent;
     }
@@ -71,10 +70,7 @@ async function load3D(current) {
         if (example !== current) return; // El visitante ya eligió otra radiografía.
         model = gltf.scene;
         for (const mesh of model.children) {
-            const match = /^Diente FDI (\d+)$/.exec(mesh.userData.name ?? mesh.name);
-            mesh.material = mesh.material.clone(); // Varias piezas comparten material en el archivo.
-            Object.assign(mesh.userData, {tooth: match ? Number(match[1]) : null,
-                color: mesh.material.color.clone(), opacity: mesh.material.opacity});
+            Object.assign(mesh.userData, {tooth: Number(/\d+$/.exec(mesh.name)[0]), color: mesh.material.color.clone()});
         }
         view.scene.add(model);
         $('loading').textContent = '';
@@ -151,7 +147,6 @@ function open(next) {
 }
 
 $('contours').onchange = () => $('xray').classList.toggle('plain', !$('contours').checked);
-$('bones').onchange = paint3D;
 $('reset').onclick = resetView;
 
 try {

@@ -18,11 +18,9 @@ class ExamplesTest(unittest.TestCase):
                 document = json.loads(data[20:20 + struct.unpack_from('<I', data, 12)[0]])
                 self.assertIn('no apto para uso clínico', document['asset']['extras']['disclaimer'])
                 names = {node['name'] for node in document['nodes']}
-                self.assertIn('Mandíbula (referencia CBCT)', names)
                 numbers = [tooth['fdi'] for tooth in item['teeth']]
                 self.assertEqual(len(numbers), len(set(numbers)))
-                self.assertEqual({name for name in names if name.startswith('Diente')},
-                                 {f'Diente FDI {fdi}' for fdi in numbers})
+                self.assertEqual(names, {f'Diente FDI {fdi}' for fdi in numbers}, 'El 3D solo debe contener dientes')
                 for tooth in item['teeth']:
                     self.assertGreaterEqual(len(tooth['outline']), 3)
                     self.assertTrue(all(0 <= x <= item['width'] and 0 <= y <= item['height']

@@ -11,7 +11,7 @@ short_description: De radiografía panorámica a dientes FDI y modelo 3D
 # Dentilin · Demo
 
 Explora cinco radiografías panorámicas analizadas con Dentilin: cada diente localizado, su número FDI y un modelo 3D
-estimado que puedes girar y descargar en formato GLB.
+estimado de los dientes que puedes girar y descargar en formato GLB.
 
 **Pruébala en línea:** <https://huggingface.co/spaces/Gallebot/dentilin-demo>
 
@@ -26,7 +26,6 @@ no analiza imágenes nuevas, no recibe archivos y no necesita servidor ni GPU.
 |---|---|---|
 | Detección, contorno y número FDI | Mask R-CNN ResNet-50 FPN, 535 panorámicas de entrenamiento | F1 0.906 (78 radiografías) y 0.937 (32 radiografías) |
 | Forma 3D de cada diente | Red de ocupación 32³ entrenada con 17 estudios CBCT | Dice 0.80 sobre proyecciones **sintéticas** |
-| Huesos, canales, senos y faringe | CBCT de referencia ajustado a los dientes detectados | No representan al paciente |
 
 ## Límites
 
@@ -50,7 +49,7 @@ Abre <http://localhost:8000>. three.js se carga de jsDelivr, así que hace falta
 | `runtime/`, `build_examples.py` | Código de análisis que generó los ejemplos |
 
 Los pesos entrenados **no se distribuyen**, por lo que `build_examples.py` solo funciona para quien los tenga en
-`models/`. Las mallas se simplificaron para la web con un error máximo del 0.05 % del tamaño de cada estructura.
+`models/`.
 
 Comprobación de los ejemplos: `python -m unittest discover -s tests`.
 
